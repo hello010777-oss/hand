@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "SignEntry": {
+      "title": "Sign Entry",
+      "description": "A sign language entry with video and description",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who added this" },
+        "title": { "type": "string", "description": "The name of the sign" },
+        "meaning": { "type": "string", "description": "The meaning of the sign" },
+        "videoUrl": { "type": "string", "description": "The URL of the video or data URL" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "title", "meaning", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/signEntries/{entryId}": {
+      "schema": "SignEntry",
+      "description": "Collection of sign language entries"
+    }
+  }
+}

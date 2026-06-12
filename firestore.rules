@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check if user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper to check ownership
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Valid ID helper
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Data helpers
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation for SignEntry
+    function isValidSignEntry(data) {
+      return data.userId == request.auth.uid
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.meaning is string && data.meaning.size() > 0 && data.meaning.size() <= 500
+        && (data.videoUrl == null || (data.videoUrl is string && data.videoUrl.size() <= 500000)) // Allowing large for data URLs if needed, but preferably small URLs
+        && data.createdAt == request.time;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Sign Entries collection
+    match /signEntries/{entryId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidSignEntry(incoming()) && isValidId(entryId);
+      allow update: if isOwner(existing().userId) 
+                    && isValidSignEntry(incoming())
+                    && incoming().userId == existing().userId
+                    && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(existing().userId);
+    }
+  }
+}

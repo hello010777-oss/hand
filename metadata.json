@@ -1,0 +1,6 @@
+{
+  "name": "열매반 수어 사전",
+  "description": "열매반 친구들과 함께 만드는 우리반만의 수어 사전입니다. 수어 영상을 올리고 그 뜻을 예쁘게 기록할 수 있어요.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
